@@ -1,39 +1,64 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import http from "../api/api"
+import { useNavigate, useParams } from "react-router"
 
-export default function AddNewMovie() {
+export default function UpdateMovie() {
+    const navigation = useNavigate()
+    const param = useParams()
+    const[isLoading, setIsLoading] = useState(false)
+
     const [form, setForm] = useState({
         title : '',
         director : "",
         release_year : ""
     })
-
-    const[isLoading, setIsLoading] = useState(false)
-
-    const handleFormChange = (e)=>{
-        const {value, name} = e.target
-
+    const handleFormChange = async(e)=>{
+        const {name, value} = e.target
         setForm({
             ...form,
             [name] : value
         })
-    } 
+    }
 
-    const handleFormSubmit = async (e) =>{
+    const fetchMovie = async()=>{
+        try{
+            setIsLoading(true)
+            const response = await http.get(`/movies/${param.id}`)
+            setForm(response.data.data)
+            setIsLoading(false)
+            
+        }catch(error){
+            console.log(error);
+        }
+    }
+
+    useEffect(()=>{
+        fetchMovie()
+    }, [param.id])
+
+    
+
+    const handleFormSubmit = async(e)=>{
         e.preventDefault()
         try{
             setIsLoading(true)
-            const response = await http.post("/movies", form)
+            const response = await http.put(`/movies/${param.id}`, form)
+            console.log(response)
+            if(response.status === 200){
+                navigation("/", {
+                    replace:true
+                })
+            }
+            setIsLoading(false)
         }catch(error){
-            setIsLoading(false)
-            console.log(error)
-        }finally{
-            setIsLoading(false)
+            console.log(error);
+            
         }
     }
-  return (
+
+    return (
     <div>
-        <h1>Add New Movie</h1>
+        <h1>Update a Movie</h1>
         <form onSubmit={handleFormSubmit}>
             <div>
                 <label htmlFor="title"></label>

@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react"
 import http from "../api/api";
 import { useEffect } from "react";
+import { Navigate, NavLink } from "react-router";
 
 export default function ListMovie() {
     const [isLoading, setIsLoading] = useState(false);
@@ -24,6 +25,20 @@ export default function ListMovie() {
         fetchMovies()
     },[fetchMovies])
 
+    const handleDeleteMovie = async(id)=>{
+        try{
+            setIsLoading(true)
+            const response = await http.delete(`/movies/${id}`)
+            if(response.status === 200){
+                fetchMovies()
+            }
+        }catch(error){
+            console.log(error);
+        }finally{
+            setIsLoading(false)
+        }
+    }
+
     if(isLoading){
         return <div>Loading ...</div>
     }
@@ -38,6 +53,7 @@ export default function ListMovie() {
                     <th>Judul</th>
                     <th>Director</th>
                     <th>Release Year</th>
+                    <th>Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -47,6 +63,10 @@ export default function ListMovie() {
                         <td>{movie.title}</td>
                         <td>{movie.director}</td>
                         <td>{movie.release_year}</td>
+                        <td>
+                            <button onClick={()=>handleDeleteMovie(movie.id)}>Delete</button>
+                            <NavLink to={`/update-movie/${movie.id}`}>Edit</NavLink>
+                        </td>
                     </tr>
                 ))}
             </tbody>
